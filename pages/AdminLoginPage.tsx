@@ -2,21 +2,32 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, Lock, User, ArrowRight } from 'lucide-react';
+import { auth } from "../services/firebase";
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 export default function AdminLoginPage() {
-  const [username, setUsername] = React.useState('');
+  const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [error, setError] = React.useState('');
   const navigate = useNavigate();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Demo authentication
-    if (username === 'Zoy123' && password === 'Zoy123') {
-      localStorage.setItem('apon_admin_token', 'demo-token');
-      navigate('/admin');
-    } else {
-      setError('Invalid credentials. Hint: use admin/admin');
+
+    try {
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      const token = await userCredential.user.getIdToken();
+
+      localStorage.setItem("apon_admin_token", token);
+
+      navigate("/admin");
+    } catch (error) {
+      setError("Invalid Email or Password");
     }
   };
 
@@ -43,15 +54,15 @@ export default function AdminLoginPage() {
           
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-2">Username</label>
+              <label className="block text-sm font-bold text-slate-700 mb-2">Email</label>
               <div className="relative">
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
                 <input 
-                  type="text" 
+                  type="email" 
                   className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:border-indigo-500 focus:outline-none transition-all"
-                  placeholder="Enter username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Enter email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
                 />
               </div>
@@ -95,3 +106,4 @@ export default function AdminLoginPage() {
     </div>
   );
 }
+
